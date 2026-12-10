@@ -87,3 +87,23 @@ button {
 button:hover {
     background-color: #006ba6;
 }
+.resultado {
+    grid-column: 1 / 3;
+    background-color: #1c2935;
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid #34495e;
+}
+
+.resultado h2 {
+    color: #00aaff;
+    margin-bottom: 15px;
+}
+
+#saida {
+    background-color: #101820;
+    padding: 20px;
+    border-radius: 6px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
