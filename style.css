@@ -10,3 +10,24 @@ body {
     color: white;
     min-height: 100vh;
 }
+.container {
+    width: 90%;
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 40px 10px;
+    border-bottom: 2px solid #00aaff;
+}
+
+header h1 {
+    color: #00aaff;
+    font-size: 28px;
+}
+
+header p {
+    margin-top: 10px;
+    color: #cccccc;
+}
