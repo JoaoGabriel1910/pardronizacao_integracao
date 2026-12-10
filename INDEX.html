@@ -1,116 +1,136 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assistente de Controle de Versão</title>
+    <title>Monitor de Temperatura - WEG</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
 
         <header>
-            <h1>ASSISTENTE DE CONTROLE DE VERSÃO</h1>
-            <p>Sistema de gerenciamento de tarefas e GitHub</p>
+            <h1>MONITOR DE TEMPERATURA</h1>
+            <p>Sistema de Controle de Motores Industriais</p>
         </header>
 
-        <main>
+        <h3>Temperatura atual do motor</h3>
 
-            <section class="card">
-                <h2>Iniciar nova tarefa</h2>
-                <p>Crie uma branch segura para trabalhar no projeto.</p>
+        <div class="temperatura">
+            <span id="valorTemperatura">--</span>
+            <span>°C</span>
+        </div>
 
-                <input type="text" id="tecnico" placeholder="Nome ou matrícula">
-                <input type="text" id="tarefa" placeholder="Nome da tarefa">
+        <input
+            type="number"
+            id="entradaTemperatura"
+            placeholder="Digite a temperatura em °C"
+            step="0.1"
+        >
 
-                <button onclick="iniciarTarefa()">Criar Branch</button>
-            </section>
+        <button onclick="verificarMotor()">
+            VERIFICAR TEMPERATURA
+        </button>
 
-            <section class="card">
-                <h2>Salvar e enviar progresso</h2>
-                <p>Registre suas alterações e envie para o GitHub.</p>
+        <div id="resultado" class="status"></div>
 
-                <input type="text" id="branch" placeholder="Nome da branch atual">
-                <textarea id="mensagem" placeholder="Descreva o que foi alterado"></textarea>
+        <div class="limites">
 
-                <button onclick="salvarProgresso()">Salvar alterações</button>
-            </section>
+            <div class="limite">
+                <p>Temperatura normal</p>
+                <strong>Até 79,9°C</strong>
+            </div>
 
-            <section class="resultado">
-                <h2>Resultado da operação</h2>
-                <div id="saida">Aguardando uma operação...</div>
-            </section>
+            <div class="limite">
+                <p>Limite de alerta</p>
+                <strong>80°C</strong>
+            </div>
 
-        </main>
+            <div class="limite">
+                <p>Limite crítico</p>
+                <strong>100°C</strong>
+            </div>
+
+        </div>
+
+        <div class="historico">
+            <h3>Histórico de verificações</h3>
+            <ul id="listaHistorico">
+                <li>Nenhuma verificação realizada.</li>
+            </ul>
+        </div>
 
         <footer>
-            <p>Assistente de Controle de Versão - Automação</p>
+            Sistema demonstrativo de monitoramento industrial.
         </footer>
 
     </div>
 
     <script>
-        function iniciarTarefa() {
+        const TEMP_ALERTA = 80.0;
+        const TEMP_CRITICA = 100.0;
 
-            let tecnico = document.getElementById("tecnico").value.trim().toLowerCase();
-            let tarefa = document.getElementById("tarefa").value.trim().toLowerCase();
+        function verificarMotor() {
 
-            let data = new Date();
+            const entrada = document.getElementById("entradaTemperatura");
+            const resultado = document.getElementById("resultado");
+            const valor = document.getElementById("valorTemperatura");
+            const historico = document.getElementById("listaHistorico");
 
-            let ano = data.getFullYear();
-            let mes = String(data.getMonth() + 1).padStart(2, '0');
-            let dia = String(data.getDate()).padStart(2, '0');
+            const temperatura = parseFloat(entrada.value);
 
-            let dataAtual = ano + mes + dia;
-
-            if (tecnico === "" || tarefa === "") {
-                document.getElementById("saida").innerHTML =
-                    "⚠️ Preencha todos os campos!";
+            if (entrada.value.trim() === "" || !Number.isFinite(temperatura)) {
+                resultado.className = "status critico";
+                resultado.innerHTML = "❌ Digite uma temperatura válida.";
                 return;
             }
 
-            tecnico = tecnico.replace(/\s+/g, "-");
-            tarefa = tarefa.replace(/\s+/g, "-");
+            valor.innerText = temperatura.toFixed(1);
 
-            let branch = `feature/${tecnico}-${tarefa}-${dataAtual}`;
+            let mensagem = "";
+            let classe = "";
 
-            document.getElementById("saida").innerHTML =
-                "✅ Branch criada com sucesso!<br><br>" +
-                "Nome da branch:<br><strong>" + branch + "</strong>";
+            if (temperatura >= TEMP_CRITICA) {
+                mensagem = "🚨 PERIGO! Temperatura crítica! Desligar o motor imediatamente.";
+                classe = "critico";
+
+            } else if (temperatura >= TEMP_ALERTA) {
+                mensagem = "⚠️ ALERTA! Motor aquecendo acima do normal. Verificar ventilação.";
+                classe = "alerta";
+
+            } else {
+                mensagem = "✅ NORMAL! Motor operando em temperatura segura.";
+                classe = "normal";
+            }
+
+            resultado.className = "status " + classe;
+            resultado.innerHTML = mensagem;
+
+            const item = document.createElement("li");
+            const horario = new Date().toLocaleTimeString("pt-BR");
+
+            item.innerText = horario + " | " +
+                temperatura.toFixed(1) + "°C | " + mensagem;
+
+            if (historico.children.length === 1 &&
+                historico.children[0].innerText === "Nenhuma verificação realizada.") {
+                historico.innerHTML = "";
+            }
+
+            historico.prepend(item);
+
+            entrada.value = "";
         }
 
-
-        function salvarProgresso() {
-
-            let branch = document.getElementById("branch").value.trim();
-            let mensagem = document.getElementById("mensagem").value.trim();
-
-            if (branch === "") {
-                document.getElementById("saida").innerHTML =
-                    "⚠️ Informe a branch atual!";
-                return;
-            }
-
-            if (branch === "main" || branch === "master") {
-                document.getElementById("saida").innerHTML =
-                    "🚫 BLOQUEADO! Não é permitido salvar diretamente na branch principal.";
-                return;
-            }
-
-            if (mensagem.length < 5) {
-                document.getElementById("saida").innerHTML =
-                    "⚠️ A mensagem precisa ter pelo menos 5 caracteres.";
-                return;
-            }
-
-            document.getElementById("saida").innerHTML =
-                "📂 Alterações identificadas!<br><br>" +
-                "Branch: <strong>" + branch + "</strong><br>" +
-                "Mensagem: " + mensagem + "<br><br>" +
-                "✅ Registro preparado com sucesso!<br>" +
-                "☁️ Próxima etapa: Commit e Push para o GitHub.";
-        }
+        document.getElementById("entradaTemperatura")
+            .addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    verificarMotor();
+                }
+            });
     </script>
 
 </body>
