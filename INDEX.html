@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente de Controle de Versão</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>ASSISTENTE DE CONTROLE DE VERSÃO</h1>
+            <p>Sistema de gerenciamento de tarefas e GitHub</p>
+        </header>
+
+        <main>
+
+            <section class="card">
+                <h2>Iniciar nova tarefa</h2>
+                <p>Crie uma branch segura para trabalhar no projeto.</p>
+
+                <input type="text" id="tecnico" placeholder="Nome ou matrícula">
+                <input type="text" id="tarefa" placeholder="Nome da tarefa">
+
+                <button onclick="iniciarTarefa()">Criar Branch</button>
+            </section>
+
+            <section class="card">
+                <h2>Salvar e enviar progresso</h2>
+                <p>Registre suas alterações e envie para o GitHub.</p>
+
+                <input type="text" id="branch" placeholder="Nome da branch atual">
+                <textarea id="mensagem" placeholder="Descreva o que foi alterado"></textarea>
+
+                <button onclick="salvarProgresso()">Salvar alterações</button>
+            </section>
+
+            <section class="resultado">
+                <h2>Resultado da operação</h2>
+                <div id="saida">Aguardando uma operação...</div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>Assistente de Controle de Versão - Automação</p>
+        </footer>
+
+    </div>
+
+    <script>
+        function iniciarTarefa() {
+
+            let tecnico = document.getElementById("tecnico").value.trim().toLowerCase();
+            let tarefa = document.getElementById("tarefa").value.trim().toLowerCase();
+
+            let data = new Date();
+
+            let ano = data.getFullYear();
+            let mes = String(data.getMonth() + 1).padStart(2, '0');
+            let dia = String(data.getDate()).padStart(2, '0');
+
+            let dataAtual = ano + mes + dia;
+
+            if (tecnico === "" || tarefa === "") {
+                document.getElementById("saida").innerHTML =
+                    "⚠️ Preencha todos os campos!";
+                return;
+            }
+
+            tecnico = tecnico.replace(/\s+/g, "-");
+            tarefa = tarefa.replace(/\s+/g, "-");
+
+            let branch = `feature/${tecnico}-${tarefa}-${dataAtual}`;
+
+            document.getElementById("saida").innerHTML =
+                "✅ Branch criada com sucesso!<br><br>" +
+                "Nome da branch:<br><strong>" + branch + "</strong>";
+        }
+
+
+        function salvarProgresso() {
+
+            let branch = document.getElementById("branch").value.trim();
+            let mensagem = document.getElementById("mensagem").value.trim();
+
+            if (branch === "") {
+                document.getElementById("saida").innerHTML =
+                    "⚠️ Informe a branch atual!";
+                return;
+            }
+
+            if (branch === "main" || branch === "master") {
+                document.getElementById("saida").innerHTML =
+                    "🚫 BLOQUEADO! Não é permitido salvar diretamente na branch principal.";
+                return;
+            }
+
+            if (mensagem.length < 5) {
+                document.getElementById("saida").innerHTML =
+                    "⚠️ A mensagem precisa ter pelo menos 5 caracteres.";
+                return;
+            }
+
+            document.getElementById("saida").innerHTML =
+                "📂 Alterações identificadas!<br><br>" +
+                "Branch: <strong>" + branch + "</strong><br>" +
+                "Mensagem: " + mensagem + "<br><br>" +
+                "✅ Registro preparado com sucesso!<br>" +
+                "☁️ Próxima etapa: Commit e Push para o GitHub.";
+        }
+    </script>
+
+</body>
+</html>
