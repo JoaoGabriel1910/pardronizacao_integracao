@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Temperatura - WEG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>MONITOR DE TEMPERATURA</h1>
+            <p>Sistema de Controle de Motores Industriais</p>
+        </header>
+
+        <h3>Temperatura atual do motor</h3>
+
+        <div class="temperatura">
+            <span id="valorTemperatura">--</span>
+            <span>°C</span>
+        </div>
+
+        <input
+            type="number"
+            id="entradaTemperatura"
+            placeholder="Digite a temperatura em °C"
+            step="0.1"
+        >
+
+        <button onclick="verificarMotor()">
+            VERIFICAR TEMPERATURA
+        </button>
+
+        <div id="resultado" class="status"></div>
+
+        <div class="limites">
+
+            <div class="limite">
+                <p>Temperatura normal</p>
+                <strong>Até 79,9°C</strong>
+            </div>
+
+            <div class="limite">
+                <p>Limite de alerta</p>
+                <strong>80°C</strong>
+            </div>
+
+            <div class="limite">
+                <p>Limite crítico</p>
+                <strong>100°C</strong>
+            </div>
+
+        </div>
+
+        <div class="historico">
+            <h3>Histórico de verificações</h3>
+            <ul id="listaHistorico">
+                <li>Nenhuma verificação realizada.</li>
+            </ul>
+        </div>
+
+        <footer>
+            Sistema demonstrativo de monitoramento industrial.
+        </footer>
+
+    </div>
+
+    <script>
+        const TEMP_ALERTA = 80.0;
+        const TEMP_CRITICA = 100.0;
+
+        function verificarMotor() {
+
+            const entrada = document.getElementById("entradaTemperatura");
+            const resultado = document.getElementById("resultado");
+            const valor = document.getElementById("valorTemperatura");
+            const historico = document.getElementById("listaHistorico");
+
+            const temperatura = parseFloat(entrada.value);
+
+            if (entrada.value.trim() === "" || !Number.isFinite(temperatura)) {
+                resultado.className = "status critico";
+                resultado.innerHTML = "❌ Digite uma temperatura válida.";
+                return;
+            }
+
+            valor.innerText = temperatura.toFixed(1);
+
+            let mensagem = "";
+            let classe = "";
+
+            if (temperatura >= TEMP_CRITICA) {
+                mensagem = "🚨 PERIGO! Temperatura crítica! Desligar o motor imediatamente.";
+                classe = "critico";
+
+            } else if (temperatura >= TEMP_ALERTA) {
+                mensagem = "⚠️ ALERTA! Motor aquecendo acima do normal. Verificar ventilação.";
+                classe = "alerta";
+
+            } else {
+                mensagem = "✅ NORMAL! Motor operando em temperatura segura.";
+                classe = "normal";
+            }
+
+            resultado.className = "status " + classe;
+            resultado.innerHTML = mensagem;
+
+            const item = document.createElement("li");
+            const horario = new Date().toLocaleTimeString("pt-BR");
+
+            item.innerText = horario + " | " +
+                temperatura.toFixed(1) + "°C | " + mensagem;
+
+            if (historico.children.length === 1 &&
+                historico.children[0].innerText === "Nenhuma verificação realizada.") {
+                historico.innerHTML = "";
+            }
+
+            historico.prepend(item);
+
+            entrada.value = "";
+        }
+
+        document.getElementById("entradaTemperatura")
+            .addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    verificarMotor();
+                }
+            });
+    </script>
+
+</body>
+</html>
