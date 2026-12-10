@@ -18,7 +18,7 @@ Em vez de apenas pesquisar teoria, nós três vamos **executar um projeto real e
 
 ---
 
-## 🛠️ Etapas do Trabalho
+## 🛠️ Etapas do Trabalho ##
 
 ### 1. Preparar o terreno e explicar o básico
 * **Na escrita:** Explicar com palavras simples o que é controle de versão distribuído, a diferença entre Git (programa no PC) e GitHub (site) e o papel do GitHub Desktop e do VS Code.
